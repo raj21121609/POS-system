@@ -1,0 +1,30 @@
+/* High-contrast, large-type kitchen display for a tablet. */
+body.kds { background: #11151d; color: #f4f1ea; }
+.kds .topbar { background: #0b0e14; }
+.kds-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; padding: .8rem; min-height: calc(100vh - 56px); }
+.kds-col { background: #1a202b; border-radius: 16px; padding: .7rem; display: flex; flex-direction: column; gap: .7rem; }
+.kds-col > h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: .08em; color: #c9cfdb; display: flex; justify-content: space-between; margin: .2rem .3rem; }
+.kcard { background: #fff; color: #11151d; border-radius: 14px; padding: .8rem .9rem; display: grid; gap: .45rem; border-top: 8px solid #6b7385; }
+.kcard.new { border-top-color: #d9622b; animation: flash 1s ease-in-out 3; }
+.kcard.preparing { border-top-color: #e3a21a; }
+.kcard.ready { border-top-color: #2f9e62; }
+.kcard.overdue { outline: 4px solid #e5534b; }
+@keyframes flash { 50% { box-shadow: 0 0 0 8px rgba(217,98,43,.45); } }
+.kcard .hdr { display: flex; justify-content: space-between; align-items: baseline; }
+.kcard .no { font-size: 2.1rem; font-weight: 900; line-height: 1; }
+.kcard .due { font-size: 1rem; font-weight: 800; text-align: right; }
+.kcard .due small { display: block; font-weight: 600; color: #6b7385; font-size: .8rem; }
+.kcard ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; }
+.kcard li { font-size: 1.25rem; font-weight: 700; display: flex; gap: .5rem; align-items: baseline; }
+.kcard li .q { min-width: 2.2ch; font-size: 1.45rem; font-weight: 900; }
+.kcard li .mods { display: block; font-size: .95rem; font-weight: 600; color: #8a3b12; }
+.kcard .note { background: #fff4d6; border-radius: 8px; padding: .3rem .5rem; font-weight: 700; }
+.kcard .meta { display: flex; justify-content: space-between; color: #4a5263; font-weight: 600; font-size: .9rem; }
+.kcard .bump { min-height: 58px; font-size: 1.15rem; width: 100%; }
+.kds .empty { color: #8b93a3; }
+.sound-btn { background: #d9622b !important; border-color: #d9622b !important; }
+.kcard .reject { min-height: 40px; background: #fff; color: #b42318; border: 2px solid #f1b5ae; font-weight: 800; }
+.kds-dialog { color: #11151d; max-width: 520px; }
+.kds-dialog .stock-row { padding: .45rem 0; border-bottom: 1px solid #e6e2d8; font-weight: 700; font-size: 1.1rem; }
+.kds-dialog .stock-row .btn { min-width: 120px; }
+@media (max-width: 900px) { .kds-cols { grid-template-columns: 1fr; } }

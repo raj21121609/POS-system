@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b2230">
+  <title>Order ahead · QuickPick</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/shared/app.css">
+  <link rel="stylesheet" href="/assets/customer/customer.css">
+</head>
+<body>
+  <div id="offline" class="banner warn hidden" role="status">You're offline. The menu may be out of date and new orders can't be placed until you reconnect.</div>
+  <main id="app" aria-live="polite"><div class="page"><div class="skeleton" style="height:140px"></div><div class="skeleton" style="height:90px;margin-top:1rem"></div></div></main>
+  <script type="module" src="/assets/customer/customer.js"></script>
+</body>
+</html>

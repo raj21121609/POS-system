@@ -1,0 +1,31 @@
+{
+  "name": "trinetra-quickpick",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TRINETRA QuickPick — ordering, slot capacity, payment, pickup and kitchen platform for takeaway food sellers (MVP).",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node apps/api/src/main.ts",
+    "dev": "node --watch apps/api/src/main.ts",
+    "seed": "node apps/api/src/db/seed.ts",
+    "reset": "node apps/api/src/db/seed.ts --reset",
+    "test": "node --test --test-concurrency=1 \"tests/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "pg": "^8.13.0",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.11.0",
+    "@types/qrcode": "^1.5.5",
+    "socket.io-client": "^4.8.1",
+    "typescript": "^5.9.0"
+  }
+}

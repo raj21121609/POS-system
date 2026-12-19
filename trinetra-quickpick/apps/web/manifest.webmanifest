@@ -1,0 +1,10 @@
+{
+  "name": "TRINETRA QuickPick",
+  "short_name": "QuickPick",
+  "description": "Order ahead, pay online and skip the queue.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf7f2",
+  "theme_color": "#1b2230",
+  "icons": [{ "src": "/assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
