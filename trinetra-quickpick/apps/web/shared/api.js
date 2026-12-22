@@ -1,17 +1,32 @@
 // Shared browser helpers for all QuickPick apps (no framework, no build step).
+// Supports both Supabase Edge Functions + Realtime (production) and legacy /api/v1 + Socket.IO (local dev).
+
+function getPublicConfig() {
+  return window.__QP_CONFIG__ ?? { API_BASE_URL: '', SUPABASE_URL: '', SUPABASE_ANON_KEY: '' };
+}
+
+function resolveApiUrl(path) {
+  const cfg = getPublicConfig();
+  if (!cfg.API_BASE_URL) return `/api/v1${path}`;
+  const base = cfg.API_BASE_URL.replace(/\/$/, '');
+  if (path.startsWith('/offers/')) return `${base}/orders${path}`;
+  return `${base}${path}`;
+}
 
 export class ApiError extends Error {
   constructor(status, code, message, details) { super(message); this.status = status; this.code = code; this.details = details; }
 }
 
 export async function api(path, { method = 'GET', body, headers = {}, token, tenant, signal } = {}) {
+  const cfg = getPublicConfig();
   const h = { ...headers };
+  if (cfg.SUPABASE_ANON_KEY && !h.apikey) h.apikey = cfg.SUPABASE_ANON_KEY;
   if (body !== undefined) h['content-type'] = 'application/json';
   if (token) h.authorization = `Bearer ${token}`;
   if (tenant) h['x-tenant-id'] = tenant;
   let res;
   try {
-    res = await fetch(`/api/v1${path}`, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body), signal });
+    res = await fetch(resolveApiUrl(path), { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body), signal });
   } catch (e) {
     if (e?.name === 'AbortError') throw e;
     throw new ApiError(0, 'offline', 'You appear to be offline. Check your connection and try again.');
@@ -83,8 +98,53 @@ export const vegMark = (isVeg) => el('span', { class: `vegmark ${isVeg ? '' : 'n
 
 export const LOGO_SVG = `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#1b2230"/><path d="M6 17c3-6 17-6 20 0-3 5-17 5-20 0z" fill="#b07d1a"/><circle cx="16" cy="16.5" r="3.6" fill="#1b2230"/><circle cx="16" cy="16.5" r="1.6" fill="#f3e3bf"/></svg>`;
 
-/** Socket.IO client loader (served by the API at /socket.io/socket.io.js). */
+/**
+ * Realtime client: uses Supabase Realtime private channels when SUPABASE_URL is configured,
+ * with automatic reconnection and fallback polling; falls back to Socket.IO in legacy local dev.
+ */
 export async function connectSocket(auth, { onEvent, onStatus }) {
+  const cfg = getPublicConfig();
+  if (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) {
+    const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
+    const rtAuth = await api('/auth/realtime-token', {
+      method: 'POST',
+      token: auth?.token,
+      headers: auth?.key ? { 'x-order-key': auth.key } : {},
+      body: auth?.orderId ? { orderId: auth.orderId, key: auth.key } : {},
+    });
+    const sb = createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
+      realtime: { params: { eventsPerSecond: 10 } },
+    });
+    if (rtAuth.token) sb.realtime.setAuth(rtAuth.token);
+
+    let pollTimer = null;
+    const startFallbackPoll = () => {
+      if (pollTimer) return;
+      pollTimer = setInterval(() => onEvent?.({ type: 'poll.sync' }), 10_000);
+    };
+    const stopFallbackPoll = () => {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    };
+
+    const channel = sb.channel(rtAuth.channel, { config: { private: true } });
+    channel
+      .on('broadcast', { event: '*' }, (msg) => onEvent?.(msg.payload ?? msg))
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          stopFallbackPoll();
+          onStatus?.(true);
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          onStatus?.(false);
+          startFallbackPoll();
+        }
+      });
+
+    return {
+      close: () => { stopFallbackPoll(); sb.removeChannel(channel); },
+      disconnect: () => { stopFallbackPoll(); sb.removeChannel(channel); },
+    };
+  }
+
   if (!window.io) {
     await new Promise((res, rej) => {
       const s = document.createElement('script');

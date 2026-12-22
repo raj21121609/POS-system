@@ -352,7 +352,37 @@ function showTerms(terms = []) {
 async function startCheckout(orderId, key, slug) {
   const p = await api('/payments/create', { method: 'POST', body: { orderId }, headers: { 'x-order-key': key } });
   const c = p.checkout;
-  if (c.gateway === 'mock') { location.href = c.checkoutUrl; return; }
+  if (c.gateway === 'mock') {
+    if (c.checkoutUrl) { location.href = c.checkoutUrl; return; }
+    await new Promise((resolve) => {
+      const msg = el('p', { class: 'muted small', role: 'status' });
+      const dlg = el('dialog', { class: 'sheet', 'aria-label': 'Test mode payment' });
+      const pay = async (outcome) => {
+        dlg.querySelectorAll('button').forEach((b) => (b.disabled = true));
+        msg.textContent = 'Processing…';
+        try {
+          await api('/payments/mock-pay', { method: 'POST', body: { orderId, outcome }, headers: { 'x-order-key': key } });
+          dlg.close();
+          location.href = `/s/${slug}/o/${orderId}`;
+          resolve();
+        } catch (e) {
+          msg.textContent = e.message;
+          dlg.querySelectorAll('button').forEach((b) => (b.disabled = false));
+        }
+      };
+      dlg.append(el('div', { class: 'sheet-body stack' },
+        el('p', { class: 'eyebrow' }, 'TEST MODE · no real money'),
+        el('h2', {}, `Pay ${rupees(c.amountPaise)}`),
+        el('p', { class: 'muted small' }, 'Dummy Razorpay checkout for testing. Choose an outcome below.'),
+        el('button', { class: 'btn primary big', type: 'button', onclick: () => pay('success') }, 'Pay successfully'),
+        el('button', { class: 'btn ghost', type: 'button', onclick: () => pay('failure') }, 'Simulate failed payment'),
+        msg));
+      dlg.addEventListener('close', () => { dlg.remove(); resolve(); });
+      document.body.append(dlg);
+      dlg.showModal();
+    });
+    return;
+  }
   if (c.gateway === 'razorpay') {
     if (!window.Razorpay) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = res; s.onerror = () => rej(new Error('Could not load the payment page. Check your connection.')); document.head.append(s); });
     const saved = store.get('qp_customer', {});

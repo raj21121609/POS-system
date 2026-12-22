@@ -1,0 +1,35 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/", "destination": "/apps/web/index.html" },
+    { "source": "/sw.js", "destination": "/apps/web/sw.js" },
+    { "source": "/manifest.webmanifest", "destination": "/apps/web/manifest.webmanifest" },
+    { "source": "/assets/:path*", "destination": "/apps/web/:path*" },
+    { "source": "/s/:slug", "destination": "/apps/web/customer/index.html" },
+    { "source": "/s/:slug/o/:id", "destination": "/apps/web/customer/index.html" },
+    { "source": "/pay/:id", "destination": "/apps/web/customer/index.html" },
+    { "source": "/pos", "destination": "/apps/web/seller/index.html" },
+    { "source": "/pos/", "destination": "/apps/web/seller/index.html" },
+    { "source": "/kds", "destination": "/apps/web/kitchen/index.html" },
+    { "source": "/kds/", "destination": "/apps/web/kitchen/index.html" },
+    { "source": "/admin", "destination": "/apps/web/admin/index.html" },
+    { "source": "/admin/", "destination": "/apps/web/admin/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Service-Worker-Allowed", "value": "/" },
+        { "key": "Cache-Control", "value": "no-cache" }
+      ]
+    }
+  ]
+}
